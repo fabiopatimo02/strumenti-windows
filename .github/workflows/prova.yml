@@ -1,0 +1,65 @@
+name: prova
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compila
+        run: dotnet build Semaforo.csproj -c Release -o uscita -nologo -v q
+      - name: Prove
+        shell: pwsh
+        run: |
+          $p = Start-Process uscita\Semaforo.exe -ArgumentList '--prova','prove.txt' -PassThru; if (-not $p.WaitForExit(60000)) { $p.Kill(); 'TEMPO SCADUTO' }
+          Get-Content prove.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Ricevitore vero, con segnali da Claude Code
+        shell: pwsh
+        run: |
+          $env:SEMAFORO_CASA = "$pwd\casa"; $t = [Diagnostics.Stopwatch]::new()
+          function Manda($o) { $o | ConvertTo-Json -Depth 6 -Compress | Set-Content in.json -Encoding utf8NoBOM; $t.Restart(); $p = Start-Process uscita\Semaforo.exe -ArgumentList '--hook' -RedirectStandardInput in.json -RedirectStandardOutput out.txt -PassThru -Wait; "$($o.hook_event_name) $($t.ElapsedMilliseconds) ms, uscita $($p.ExitCode)" }
+          Manda @{ hook_event_name='UserPromptSubmit'; session_id='prova-1'; prompt="Montaggio del reel, perché è l'ultimo" }
+          Manda @{ hook_event_name='PreToolUse'; session_id='prova-1'; tool_name='TodoWrite'; tool_input=@{ todos=@(@{content='Leggere il copione';status='completed'},@{content='Montare la bozza';status='in_progress'},@{content='Esportare';status='pending'}) } }
+          Manda @{ hook_event_name='UserPromptSubmit'; session_id='prova-2'; prompt='Sito nuovo' }
+          Get-ChildItem casa\sessioni | ForEach-Object { Get-Content $_.FullName -Encoding utf8 }
+          if ((Get-ChildItem casa\sessioni).Count -ne 2) { exit 1 }
+      - name: Foto
+        shell: pwsh
+        run: |
+          $p = Start-Process uscita\Semaforo.exe -ArgumentList '--foto','foto' -PassThru; if (-not $p.WaitForExit(60000)) { $p.Kill() }
+          if (Test-Path foto\errore.txt) { Get-Content foto\errore.txt; exit 1 }
+      - name: Scrivania vera e consumi
+        shell: pwsh
+        run: |
+          $env:SEMAFORO_CASA = "$pwd\casa"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $p = Start-Process uscita\Semaforo.exe -PassThru; Start-Sleep 8
+          '{"hook_event_name":"PermissionRequest","session_id":"prova-2","tool_name":"Bash","tool_use_id":"u"}' | Set-Content in.json -Encoding utf8NoBOM
+          Start-Process uscita\Semaforo.exe -ArgumentList '--hook' -RedirectStandardInput in.json -Wait; Start-Sleep 4
+          $p.Refresh(); $a = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 20; $p.Refresh()
+          "processore {0:0.0}% di un core, memoria {1:0} MB" -f ((($p.TotalProcessorTime.TotalSeconds - $a) / 20) * 100), ($p.WorkingSet64 / 1MB)
+          $s = [Windows.Forms.SystemInformation]::VirtualScreen; $b = [Drawing.Bitmap]::new($s.Width, $s.Height); $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen($s.Location, [Drawing.Point]::Empty, $s.Size); $b.Save("$pwd\foto\7-scrivania.png")
+          (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 3; $g.CopyFromScreen($s.Location, [Drawing.Point]::Empty, $s.Size); $b.Save("$pwd\foto\8-scrivania-libera.png")
+          "chiuso da solo: $($p.HasExited)"; if (Test-Path casa\errori.txt) { Get-Content casa\errori.txt; $e = 1 }; if ($p.HasExited) { $e = 1 } else { $p.Kill() }; if ($e) { exit 1 }
+      - name: Installazione vera
+        shell: pwsh
+        run: |
+          md scaricato | Out-Null; Copy-Item uscita\Semaforo.exe scaricato\; $i = Start-Process scaricato\Semaforo.exe -ArgumentList '--installa' -PassThru; "installato in tempo: $($i.WaitForExit(20000))"; Start-Sleep 8
+          $f = "$env:LOCALAPPDATA\Programs\Semaforo\Semaforo.exe"; "copiato: $(Test-Path $f)"; $g = Get-Process Semaforo -ErrorAction SilentlyContinue; "ripartito da: $($g.Path)"
+          $s = Get-Content "$HOME\.claude\settings.json" -Raw | ConvertFrom-Json; "eventi collegati: $(($s.hooks.PSObject.Properties | Measure-Object).Count)"; $h = $s.hooks.Stop[0].hooks[0]; $h | ConvertTo-Json -Compress
+          # come fa Claude Code: programma lanciato da Node, senza shell, con il messaggio sull'ingresso
+          @'
+          const { spawnSync } = require('child_process'), fs = require('fs'), os = require('os'), d = os.homedir() + '/.claude/';
+          const h = JSON.parse(fs.readFileSync(d + 'settings.json', 'utf8')).hooks.UserPromptSubmit[0].hooks[0];
+          for (const id of ['vera', 'vera-2']) { const t = Date.now(), r = spawnSync(h.command, h.args, { input: JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: id, prompt: "Perché è così" }), windowsHide: true }); console.log('da Node: ' + (Date.now() - t) + ' ms, uscita ' + r.status + ' ' + (r.error || '') + r.stdout + r.stderr); }
+          const s = d + 'semaforo/sessioni/'; console.log('sessioni: ' + fs.readdirSync(s)); console.log('titolo: ' + JSON.parse(fs.readFileSync(s + 'vera.json', 'utf8')).titolo);
+          '@ | Set-Content n.js -Encoding utf8NoBOM; node n.js; $c = $LASTEXITCODE
+          if (Test-Path "$HOME\.claude\semaforo\errori.txt") { Get-Content "$HOME\.claude\semaforo\errori.txt"; $c = 1 }
+          if ($g.Path -ne $f -or $c -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: prova, path: "foto\nprove.txt\ncasa/**\nuscita/*.exe\nuscita/*.config" }
