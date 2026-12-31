@@ -179,9 +179,11 @@ namespace Semaforo
             FrameworkElement Meta(string n, string f, double b, Brush c, List<double> v) => G.Pila(6, G.Estremi(V(f, b, c, 26), G.N(n + " · massimo " + string.Join(" ", new[] { Vel(v.DefaultIfEmpty(0).Max()) }.Select(x => x.Item1 + " " + x.Item2)), 12, G.Tenue)), G.Grafico(v, 120, Math.Max(2e4, v.DefaultIfEmpty(0).Max()), c, 332, 84, true));
             return G.Pila(12, Testa(ic, "Internet", r.Nome), Meta("Download", "\uE74B", r.Giu, G.Arancio, giu), G.Filo(), Meta("Upload", "\uE74A", r.Su, G.Verde, su));
         }
+        /// Col risparmio energetico è gialla: vale anche in carica e quando è quasi scarica.
+        public static Brush Tinta(Batt b) => b.Risparmio ? G.Giallo : b.InCarica ? G.Verde : b.Pct <= 10 ? G.Rosso : b.Pct <= 20 ? G.Arancio : G.Bianco;
         static FrameworkElement Batteria(Misura m)
         {
-            var b = Dati.Batt; var c = b.InCarica ? G.Verde : b.Pct <= 10 ? G.Rosso : b.Pct <= 20 ? G.Arancio : G.Bianco; string stato = b.InCarica ? "In carica" : b.Attaccata ? "Con l'alimentatore" : "A batteria", resta = !b.Attaccata && b.Minuti > 0 ? "restano " + Nucleo.Tempo(b.Minuti * 60) : "";
+            var b = Dati.Batt; var c = Tinta(b); string stato = b.InCarica ? "In carica" : b.Attaccata ? "Con l'alimentatore" : "A batteria", resta = !b.Attaccata && b.Minuti > 0 ? "restano " + Nucleo.Tempo(b.Minuti * 60) : "";
             if (!b.Ce) return G.Pila(12, G.T("Batteria", 13, null, FontWeights.SemiBold), G.T("Questo PC non ha la batteria", 12, G.Tenue, null, true));
             double w = m == Misura.piccola ? 138 : 332; var su = G.Pila(8, G.Estremi(G.N(b.Pct + "%", 36, null, FontWeights.Bold), b.Attaccata ? G.Ic("bolt.fill", 18, G.Bianco) : null), G.Barra("batt" + m, b.Pct / 100.0, c, w, m == Misura.piccola ? 16 : 10), G.T(stato, 13, null, FontWeights.SemiBold), G.N(resta, 12, G.Tenue));
             return Quadro(su, b.Watt == 0 ? null : G.N((b.Watt > 0 ? "entrano " : "consuma ") + Math.Abs(b.Watt).ToString("0.#", Nucleo.It) + " W", 12, G.Tenue));
@@ -234,7 +236,7 @@ namespace Semaforo
                 case Tipo.storico: return "h" + Dati.Storico.Count + Nucleo.Data(o).Date.Ticks;
                 case Tipo.risorse: var p = Dati.Pc; return $"{p.Cpu:0.00}|{p.Gpu:0.00}|{p.RamUsata / 1e8:0}|{p.Scambio / 1e8:0}|{p.Liberi / 1e9:0}";
                 case Tipo.rete: return Dati.StoriaRete.Any(x => x.Giu + x.Su > 500) ? "r" + o : "r" + Dati.Rete.Collegato + Dati.Rete.Nome;
-                default: var b = Dati.Batt; return "b" + b.Ce + b.Pct + b.Attaccata + b.InCarica + b.Minuti + (int)b.Watt;
+                default: var b = Dati.Batt; return "b" + b.Ce + b.Pct + b.Attaccata + b.InCarica + b.Risparmio + b.Minuti + (int)b.Watt;
             }
         }
     }

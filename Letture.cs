@@ -11,7 +11,7 @@ namespace Semaforo
 {
     class Mac { public double Cpu, Gpu = -1, RamUsata, RamTotale, Scambio, Liberi, Totale; }
     class Traffico { public double Giu, Su; public string Nome = ""; public bool Collegato; }
-    class Batt { public bool Ce, Attaccata, InCarica; public int Pct; public int Minuti = -1; public double Watt; }
+    class Batt { public bool Ce, Attaccata, InCarica, Risparmio; public int Pct; public int Minuti = -1; public double Watt; }
 
     static class Letture
     {
@@ -78,7 +78,7 @@ namespace Semaforo
         {
             var b = new Batt();
             if (!GetSystemPowerStatus(out var a) || (a.Stato & 128) != 0 || a.Stato == 255 || a.Pct > 100) return b;
-            b.Ce = true; b.Pct = a.Pct; b.Attaccata = a.Linea == 1; b.InCarica = (a.Stato & 8) != 0; b.Minuti = a.Resta > 0 ? a.Resta / 60 : -1;
+            b.Ce = true; b.Pct = a.Pct; b.Attaccata = a.Linea == 1; b.InCarica = (a.Stato & 8) != 0; b.Risparmio = a.Risparmio == 1; b.Minuti = a.Resta > 0 ? a.Resta / 60 : -1;
             // livello 5 = stato della batteria: il ritmo è in milliwatt, negativo quando si scarica
             if (CallNtPowerInformation(5, IntPtr.Zero, 0, out var s, (uint)Marshal.SizeOf(typeof(StatoBatt))) == 0 && s.Ritmo != int.MinValue) b.Watt = s.Ritmo / 1000.0;
             return b;
