@@ -6,7 +6,7 @@
 Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e storico.
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![Versione](https://img.shields.io/badge/versione-1.0-0D8C9E)
+![Versione](https://img.shields.io/badge/versione-1.0.1-0D8C9E)
 ![Licenza](https://img.shields.io/badge/licenza-MIT-lightgrey)
 
 <img src="immagini/dashboard.png" alt="I riquadri sulla scrivania" width="100%">
@@ -48,7 +48,7 @@ Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e st
 - **Accanto all'orologio:** semaforo, passo, percentuale e quanto manca. Si vede solo se c'è qualcosa in corso, mai sopra un gioco o un video a tutto schermo.
 - **Dashboard:** titolo della chat, impegno, step con le sottobarre, quanto manca in totale e a che ora finisce, strumenti in uso, contesto. Tasto **Rispondi** quando Claude aspetta te.
 - **Più chat insieme:** nella dashboard grande prendono il posto degli step, nella media si alternano ogni 5 secondi.
-- **Altri riquadri:** Sessioni, Storico, Risorse del PC, Internet, Batteria. Ognuno in tre misure.
+- **Altri riquadri:** Sessioni, Storico, Risorse del PC, Internet, Batteria (gialla col risparmio energetico). Ognuno in tre misure.
 - **Stop a fine sessione:** il PC va in stop quando Claude ha finito. Vale una volta sola, aspetta gli altri lavori e un minuto prima ti avvisa.
 - **Guardia:** avvisa se un'operazione lunga non dà segni da più di 5 minuti.
 - **Punto salvato:** quando il contesto sta per finire, Claude scrive dov'è arrivato in `.claude\punti` e lo rilegge dopo il riassunto.
@@ -119,6 +119,7 @@ Claude Code avvisa il programma a ogni azione con i suoi [hook](https://code.cla
 
 | Versione | Data | Cosa è arrivato |
 |---|---|---|
+| **1.0.1** | 31/12/2026 | La barra del riquadro Batteria diventa **gialla col risparmio energetico** |
 | **1.0** | 30/12/2026 | Prima versione |
 
 ## 📄 Licenza
