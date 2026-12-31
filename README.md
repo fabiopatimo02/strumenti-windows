@@ -26,6 +26,8 @@ Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e st
 
 **Serve:** Windows 10 o 11 e Claude Code. Il necessario (.NET Framework 4.8) c'è già in Windows 11 e nelle versioni aggiornate di Windows 10.
 
+**Aggiornarlo:** scarica il nuovo **Semaforo.exe** e aprilo. Prende da solo il posto di quello vecchio, e le tue preferenze restano.
+
 **Toglierlo:** tasto destro sul semaforo › Impostazioni › togli la spunta a **Collegato a Claude Code** e a **Apri all'accensione del PC**, poi **Chiudi**. Infine cancella la cartella `%LOCALAPPDATA%\Programs\Semaforo`.
 
 ---
@@ -119,7 +121,7 @@ Claude Code avvisa il programma a ogni azione con i suoi [hook](https://code.cla
 
 | Versione | Data | Cosa è arrivato |
 |---|---|---|
-| **1.0.1** | 31/12/2026 | La barra del riquadro Batteria diventa **gialla col risparmio energetico** |
+| **1.0.1** | 31/12/2026 | La barra del riquadro Batteria diventa **gialla col risparmio energetico**. Per **aggiornare** basta aprire il file nuovo |
 | **1.0** | 30/12/2026 | Prima versione |
 
 ## 📄 Licenza

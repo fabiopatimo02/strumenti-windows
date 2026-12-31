@@ -33,14 +33,37 @@ namespace Semaforo
             if (a.Length > 0 && a[0] == "--installa") { Sistema(); return 0; }
             if (a.Length > 1 && a[0] == "--prova") return Prove.Fai(a[1]);
             if (a.Length > 1 && a[0] == "--foto") return Prove.Foto(a[1]);
-            return Avvia();
+            if (a.Length == 0 && Aggiorna()) return 0;
+            return Avvia(a.Length > 0 && a[0] == "--aggiornato");
         }
+
+        /// Aperto un Semaforo.exe più nuovo di quello installato: chiude il vecchio, prende il suo posto e riparte da lì. Collegamento e preferenze restano.
+        static bool Aggiorna()
+        {
+            try
+            {
+                if (string.Equals(Path.GetFullPath(Exe), Path.GetFullPath(Casa), StringComparison.OrdinalIgnoreCase) || !File.Exists(Casa) || Numero(Casa) >= Numero(Exe)) return false;
+            }
+            catch { return false; }
+            bool fatto = false;
+            try
+            {
+                foreach (var p in Process.GetProcessesByName("Semaforo")) using (p)
+                    // i segnali di Claude durano un attimo: quelli si lasciano finire
+                    try { if (string.Equals(p.MainModule.FileName, Casa, StringComparison.OrdinalIgnoreCase) && (DateTime.Now - p.StartTime).TotalSeconds > 2) { p.Kill(); p.WaitForExit(5000); } } catch { }
+                for (int i = 0; !fatto; i++) try { File.Copy(Exe, Casa, true); fatto = true; } catch (IOException) when (i < 15) { Thread.Sleep(200); }
+            }
+            catch (Exception e) { Annota(e); }
+            Process.Start(new ProcessStartInfo(Casa, fatto ? "--aggiornato" : "") { UseShellExecute = false });
+            return true;
+        }
+        static Version Numero(string f) { var v = FileVersionInfo.GetVersionInfo(f); return new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart, v.FilePrivatePart); }
 
         static readonly Dictionary<Tipo, Riquadro> riquadri = new Dictionary<Tipo, Riquadro>(); static Striscia striscia; static WF.NotifyIcon icona; static System.Windows.Application app;
         static DispatcherTimer orologio; static bool inGiro, svelto; static int n; static readonly Dictionary<string, string> prima = new Dictionary<string, string>(); static readonly HashSet<string> detti = new HashSet<string>(); static bool primo = true;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static int Avvia()
+        static int Avvia(bool aggiornato)
         {
             using (var solo = new Mutex(true, "Local\\SemaforoClaude-app", out var mio))
             {
@@ -57,7 +80,7 @@ namespace Semaforo
                     FileSystemEventHandler su = (s, e) => { if (svelto) return; svelto = true; app.Dispatcher.BeginInvoke(new Action(async () => { await Task.Delay(120); svelto = false; Giro(true); })); }; g.Changed += su; g.Created += su; g.Renamed += (s, e) => su(s, e);
                     SystemEvents.DisplaySettingsChanged += (s, e) => app.Dispatcher.BeginInvoke(new Action(Disponi));
                     // dentro il ciclo delle finestre: prima, dopo la lettura si tornerebbe su un filo sbagliato
-                    app.Startup += (s, e) => { Giro(); if (!Ricevitore.Collegato(Exe) && !Ricevitore.Collegato(Casa)) ProponiCollegamento(); }; app.Run();
+                    app.Startup += (s, e) => { Giro(); if (!Ricevitore.Collegato(Exe) && !Ricevitore.Collegato(Casa)) ProponiCollegamento(); else if (aggiornato) Avviso.Mostra("Semaforo aggiornato", "Adesso è la versione " + Versione + ".", "link"); }; app.Run();
                 }
                 icona.Visible = false; icona.Dispose(); return 0;
             }

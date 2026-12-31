@@ -60,6 +60,19 @@ jobs:
           '@ | Set-Content n.js -Encoding utf8NoBOM; node n.js; $c = $LASTEXITCODE
           if (Test-Path "$HOME\.claude\semaforo\errori.txt") { Get-Content "$HOME\.claude\semaforo\errori.txt"; $c = 1 }
           if ($g.Path -ne $f -or $c -ne 0) { exit 1 }
+      - name: Aggiornamento dalla 1.0 pubblicata
+        shell: pwsh
+        run: |
+          Get-Process Semaforo -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+          md vecchio | Out-Null; Invoke-WebRequest https://github.com/fabiopatimo02/strumenti-windows/releases/download/v1.0/Semaforo.exe -OutFile vecchio\Semaforo.exe
+          $f = "$env:LOCALAPPDATA\Programs\Semaforo\Semaforo.exe"; Copy-Item vecchio\Semaforo.exe $f -Force; $o = Start-Process $f -PassThru; Start-Sleep 6
+          "prima: $((Get-Item $f).VersionInfo.FileVersion), acceso: $(-not $o.HasExited)"; $c0 = (Get-FileHash "$HOME\.claude\settings.json").Hash
+          $n = Start-Process scaricato\Semaforo.exe -PassThru; "chiuso il file scaricato: $($n.WaitForExit(20000))"; Start-Sleep 6
+          $g = @(Get-Process Semaforo -ErrorAction SilentlyContinue); $uguali = (Get-FileHash $f).Hash -eq (Get-FileHash uscita\Semaforo.exe).Hash; $stesse = (Get-FileHash "$HOME\.claude\settings.json").Hash -eq $c0
+          "dopo: $((Get-Item $f).VersionInfo.FileVersion), vecchio chiuso: $($o.HasExited), accesi: $($g.Count), da: $($g.Path), file uguale: $uguali, impostazioni intatte: $stesse"
+          Start-Process scaricato\Semaforo.exe; Start-Sleep 4; $q = @(Get-Process Semaforo).Count; "riaperto lo stesso file, accesi: $q"
+          if (-not $o.HasExited -or $g.Count -ne 1 -or $g[0].Path -ne $f -or -not $uguali -or -not $stesse -or $q -ne 1) { exit 1 }
+          if (Test-Path "$HOME\.claude\semaforo\errori.txt") { Get-Content "$HOME\.claude\semaforo\errori.txt"; exit 1 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: prova, path: "foto\nprove.txt\ncasa/**\nuscita/*.exe\nuscita/*.config" }
