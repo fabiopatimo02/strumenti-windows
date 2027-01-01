@@ -60,11 +60,11 @@ jobs:
           '@ | Set-Content n.js -Encoding utf8NoBOM; node n.js; $c = $LASTEXITCODE
           if (Test-Path "$HOME\.claude\semaforo\errori.txt") { Get-Content "$HOME\.claude\semaforo\errori.txt"; $c = 1 }
           if ($g.Path -ne $f -or $c -ne 0) { exit 1 }
-      - name: Aggiornamento dalla 1.0 pubblicata
+      - name: Aggiornamento dalla 1.0.1 pubblicata
         shell: pwsh
         run: |
           Get-Process Semaforo -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
-          md vecchio | Out-Null; Invoke-WebRequest https://github.com/fabiopatimo02/strumenti-windows/releases/download/v1.0/Semaforo.exe -OutFile vecchio\Semaforo.exe
+          md vecchio | Out-Null; Invoke-WebRequest https://github.com/fabiopatimo02/strumenti-windows/releases/download/v1.0.1/Semaforo.exe -OutFile vecchio\Semaforo.exe
           $f = "$env:LOCALAPPDATA\Programs\Semaforo\Semaforo.exe"; Copy-Item vecchio\Semaforo.exe $f -Force; $o = Start-Process $f -PassThru; Start-Sleep 6
           "prima: $((Get-Item $f).VersionInfo.FileVersion), acceso: $(-not $o.HasExited)"; $c0 = (Get-FileHash "$HOME\.claude\settings.json").Hash
           $n = Start-Process scaricato\Semaforo.exe -PassThru; "chiuso il file scaricato: $($n.WaitForExit(20000))"; Start-Sleep 6
