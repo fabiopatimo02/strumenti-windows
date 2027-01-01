@@ -258,7 +258,8 @@ namespace Semaforo
             if (strumento != "Bash" && strumento != "PowerShell") return;
             var id = ev.M("tool_response").S("backgroundTaskId"); if (!Regex.IsMatch(id, "^[A-Za-z0-9_-]{1,64}$")) return;
             var nome = input.S("description").Trim(); if (nome == "") nome = input.S("command") == "" ? "Operazione" : input.S("command").Primi(50);
-            Nucleo.Salva(Path.Combine(Nucleo.Lavori, id + ".json"), Nucleo.Scrivi(new Mappa { ["id"] = id, ["titolo"] = nome, ["sessione"] = sid, ["inizio"] = ora, ["uscita"] = Uscita(sid, id), ["transcript"] = ev.S("transcript_path") }));
+            var k = input.S("command"); bool controlla = Regex.IsMatch(k, @"\b(sleep|Start-Sleep|timeout)\b", RegexOptions.IgnoreCase) && Regex.IsMatch(k, @"\b(Get-Counter|typeperf|Win32_Battery|BatteryStatus|powercfg|Win32_Processor|Get-Volume|Get-PSDrive)\b", RegexOptions.IgnoreCase);      // legge più volte i contatori del PC
+            Nucleo.Salva(Path.Combine(Nucleo.Lavori, id + ".json"), Nucleo.Scrivi(new Mappa { ["controlla"] = controlla ? "si" : "", ["id"] = id, ["titolo"] = nome, ["sessione"] = sid, ["inizio"] = ora, ["uscita"] = Uscita(sid, id), ["transcript"] = ev.S("transcript_path") }));
         }
         /// Il file dove Claude scrive l'uscita del comando: <temporanei>\claude*\<progetto>\<sessione>\tasks\<id>.output
         public static string Uscita(string sid, string id)

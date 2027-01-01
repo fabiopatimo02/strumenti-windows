@@ -13,7 +13,22 @@ namespace Semaforo
     class Step { public string T = ""; public double F; public bool InCorso, Stima; }
     class Icona { public string Dove = "", Cosa = ""; }
     class Ses { public string Id = "", Titolo = "", Stato = "fermo", Motivo = "", Transcript = "", Skill = ""; public string Impegno = "", Locale = "", PuntoFile = ""; public bool Ultra, NellApp; public double? Contesto, PuntoChiesto; public double Dal, Ts; public List<Passo> Passi = new List<Passo>(); public List<Icona> Icone = new List<Icona>(); public bool Lavora => Stato == "lavorando" || Stato == "giallo" || Stato == "rosso"; }
-    class Opera { public string Id = "", T = "", Sessione = "", Uscita = "", Transcript = "", Nota = "", Conta = ""; public double Inizio, Mossa; public double? F; }
+    class Opera { public string Id = "", T = "", Sessione = "", Uscita = "", Transcript = "", Nota = "", Conta = "", Monitora = ""; public double Inizio, Mossa; public double? F;
+        /// Nel menu e nei riquadri si legge che cosa sta monitorando.
+        public string Nome => Monitora == "" ? T : "Monitora: " + Monitora;
+        /// Dal titolo: Claude sta tenendo d'occhio batteria, prestazioni, memoria o dischi? La guardia no: ha già l'occhio.
+        public static bool Controlla(string t)
+        {
+            bool c(string x) => Regex.IsMatch(t, x, RegexOptions.IgnoreCase); const string cose = @"(batteria|cpu|gpu|ram|memoria|temperatur\w+|consum[io]|prestazioni|spazio|disco|dischi|archivi\w*)\b";
+            return !c("^guardia") && (c(@"\bmonitor|\bsorvegli|\btengo d.occhio|^(seguo|osservo)\b") || c(@"^(batteria|cpu|gpu|ram|memoria|temperatur\w+|consum[io]|prestazioni)\b") || c("^(controll|misur|seguo)") && c(@"\b" + cose));
+        }
+        /// "Monitoraggio della CPU" → "CPU": davanti c'è già scritto Monitora.
+        public static string Cosa(string t)
+        {
+            var r = Regex.Replace(t, @"^(monitoraggio|monitoro|monitora|controllo|sorveglio|sorveglianza|seguo|tengo d.occhio)\s+((di|del|dello|della|dei|degli|delle|il|lo|la|i|gli|le)\s+|(dell|l).)?", "", RegexOptions.IgnoreCase);
+            return r == "" ? t : r.Length > 1 && char.IsUpper(r[1]) ? r : char.ToLower(r[0]) + r.Substring(1);
+        }
+    }
     class Fatta
     {
         public string Id = "", Titolo = "", Esito = "", Problema = "", Sessione = "", Chat = "", Coda = ""; public double Inizio, Fine;
@@ -56,6 +71,7 @@ namespace Semaforo
             void Metti(Mappa m, bool finita) { foreach (var x in m?.Values.OfType<Mappa>() ?? new Mappa[0]) if ((!finita || ora - (x.N("ts") ?? 0) < 4) && s.Icone.All(i => i.Dove != x.S("dove"))) s.Icone.Add(new Icona { Dove = x.S("dove"), Cosa = x.S("cosa") }); }
             if (s.Skill != "") s.Icone.Add(new Icona { Dove = "skill", Cosa = s.Skill });
             Metti(o.M("cerca"), false); Metti(o.M("cercato"), true);
+            var mon = Lavori.FirstOrDefault(l => l.Sessione == id && l.Monitora != ""); if (mon != null) s.Icone.Add(new Icona { Dove = "controlla", Cosa = mon.Monitora });
             if (Lavori.Any(l => l.Sessione == id && Guardata(l, ora))) s.Icone.Add(new Icona { Dove = "guardia", Cosa = "" });
             if (a != null && a.Remoto) s.Icone.Add(new Icona { Dove = "remoto", Cosa = "" }); return s;
         }
@@ -159,7 +175,7 @@ namespace Semaforo
             foreach (var f in Directory.GetFiles(Nucleo.Lavori, "*.json"))
             {
                 var m = Nucleo.LeggiFile(f); if (m == null) continue;
-                var o = new Opera { Id = m.S("id"), T = m.S("titolo"), Sessione = m.S("sessione"), Uscita = m.S("uscita"), Transcript = m.S("transcript"), Inizio = m.N("inizio") ?? 0 };
+                var o = new Opera { Id = m.S("id"), T = m.S("titolo"), Sessione = m.S("sessione"), Uscita = m.S("uscita"), Transcript = m.S("transcript"), Inizio = m.N("inizio") ?? 0 }; if (m.S("controlla") != "" || Opera.Controlla(o.T)) o.Monitora = Opera.Cosa(o.T);
                 if (o.Uscita == "") o.Uscita = Ricevitore.Uscita(o.Sessione, o.Id);
                 string esito = null, coda = "";
                 try { var q = File.GetLastWriteTimeUtc(o.Transcript); if (!viste.TryGetValue(o.Id, out var p) || p != q) { viste[o.Id] = q; esito = Esito(Nucleo.Testo(o.Transcript, 600000), o.Id, out coda); } } catch { }

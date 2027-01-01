@@ -198,7 +198,7 @@ namespace Semaforo
                 Voce(v, "Togli questo riquadro", () => { Pref.Metti("riquadro." + t, "no"); Disponi(); }); Riga();
             }
             foreach (var s in Dati.Vive.Take(6)) { var id = s.Id; Voce(v, s.Titolo.Corto(44) + "  ·  " + Contenuto.Frase(s), () => ApriChat(id)); }
-            foreach (var o in Dati.Lavori.Take(4)) { var id = o.Sessione; Voce(v, o.T.Corto(44) + (o.Conta != "" ? "  ·  " + o.Conta : o.F != null ? "  ·  " + (int)(o.F * 100) + "%" : ""), () => ApriChat(id)); }
+            foreach (var o in Dati.Lavori.Take(4)) { var id = o.Sessione; Voce(v, o.Nome.Corto(44) + (o.Conta != "" && o.Monitora == "" ? "  ·  " + o.Conta : o.F != null ? "  ·  " + (int)(o.F * 100) + "%" : ""), () => ApriChat(id)); }
             if (Dati.Vive.Count + Dati.Lavori.Count == 0) Voce(v, "Niente in corso", null, null, false); Riga();
             var scelta = Riposo.Scelta; if (Riposo.Io.Acceso || scelta != null) { Voce(v, "Metti in stop il PC a fine sessione", () => { Riposo.Segna(Riposo.Io.Acceso ? null : scelta?.Id); Giro(true); }, Riposo.Io.Acceso).ToolTipText = "Vale solo per la sessione in corso, poi si spegne da solo. Aspetta anche gli altri lavori e un minuto prima ti avvisa."; Riga(); }
             Voce(v, "Nuova chat", () => Fai("nuova")); Voce(v, "Storico delle operazioni…", FinestraStorico.Apri); Riga();

@@ -30,7 +30,8 @@ namespace Semaforo
         static string Motivo(Ses s) => s == null || s.Motivo == "" || !(s.Stato == "giallo" || s.Stato == "rosso" || s.Stato == "errore" || s.Stato == "crediti") ? "" : Maiuscola(s.Motivo);
         static bool Chiama(Ses s) => s != null && (s.Stato == "giallo" || s.Stato == "rosso");
         static string Maiuscola(string s) => s == "" ? s : char.ToUpper(s[0]) + s.Substring(1);
-        static readonly Dictionary<string, (string, string)> strumenti = new Dictionary<string, (string, string)> { ["skill"] = ("skill", "Skill in uso"), ["mac"] = ("magnifyingglass", "Cerca nel PC"), ["rete"] = ("globe", "Su Internet"), ["servizio"] = ("link", "Servizio"), ["agisce"] = ("terminale", "Agisce sul PC"), ["guarda"] = ("photo.fill", "Guarda"), ["crea"] = ("stelle", "Crea"), ["guardia"] = ("eye.fill", "Guardia"), ["remoto"] = ("telefono", "Remote Control"), ["luna"] = ("luna", "Stop a fine sessione") };
+        public const string Battito = "waveform.path.ecg";      // Claude sta monitorando qualcosa
+        static readonly Dictionary<string, (string, string)> strumenti = new Dictionary<string, (string, string)> { ["skill"] = ("skill", "Skill in uso"), ["mac"] = ("magnifyingglass", "Cerca nel PC"), ["rete"] = ("globe", "Su Internet"), ["servizio"] = ("link", "Servizio"), ["agisce"] = ("terminale", "Agisce sul PC"), ["guarda"] = ("photo.fill", "Guarda"), ["crea"] = ("stelle", "Crea"), ["controlla"] = (Battito, "Monitora"), ["guardia"] = ("eye.fill", "Guardia"), ["remoto"] = ("telefono", "Remote Control"), ["luna"] = ("luna", "Stop a fine sessione") };
         static FrameworkElement Spazio(double w, double h, UIElement x) { var g = new Grid { Width = w, Height = h }; g.Children.Add(x); return g; }
         static FrameworkElement Testa(FrameworkElement ic, string t, string dx) => G.Estremi(G.Riga(8, Spazio(18, 18, ic), G.T(t, 13, null, FontWeights.SemiBold)), G.N(dx, 12, G.Tenue));
         /// Sopra il contenuto, in fondo i tasti: il fondo non si sposta mai.
@@ -72,7 +73,7 @@ namespace Semaforo
             var c = s?.Contesto == null ? G.Tenue : s.Contesto <= 20 ? G.Giallo : G.Blu;
             return G.Pila(4, G.Estremi(G.Riga(6, G.Simbolo("\uE8BD", 11, c), G.N("Contesto", 12, G.Tenue)), G.N(s?.Contesto == null ? "–" : Pct(s.Contesto.Value / 100), 13.5, c)), G.Barra("ctx" + w, (s?.Contesto ?? 0) / 100, c, w, 5), G.N("prima del riassunto", 10.5, G.Tenue));
         }
-        static FrameworkElement RigaOpera(Opera o, double w) => G.Pila(6, G.Estremi(G.T(o.Nota == "" ? o.T : o.T + ": " + o.Nota, 12.5), G.N(o.Conta != "" ? o.Conta : o.F != null ? Pct(o.F.Value) : "", 12.5)), G.Barra("op" + o.Id + w, o.F ?? 0, G.Celeste, w));
+        static FrameworkElement RigaOpera(Opera o, double w) => G.Pila(6, o.Monitora != "" ? G.Estremi(new DockPanel { Children = { Spazio(18, 17, G.IcS(Battito)), G.T(o.Nome, 12.5).M(8) } }, G.N(o.F != null ? Pct(o.F.Value) : "", 12.5)) : G.Estremi(G.T(o.Nota == "" ? o.T : o.T + ": " + o.Nota, 12.5), G.N(o.Conta != "" ? o.Conta : o.F != null ? Pct(o.F.Value) : "", 12.5)), G.Barra("op" + o.Id + w, o.F ?? 0, G.Celeste, w));
         /// Altre sessioni attive: due righe ciascuna se ci stanno, altrimenti una; quelle che non entrano si contano.
         public static (int, bool) Posti(int n, double alto) { if (n * 35 <= alto) return (n, true); int k = (int)(alto / 18); return (n <= k ? n : k - 1, false); }
         static readonly Dictionary<string, string> corte = new Dictionary<string, string> { ["lavorando"] = "Al lavoro", ["giallo"] = "Ti aspetta", ["rosso"] = "Le serve il PC", ["operazione"] = "Operazione in corso", ["errore"] = "Errore", ["crediti"] = "Crediti finiti" };
@@ -133,7 +134,7 @@ namespace Semaforo
             foreach (var o in lav) mezzo.Children.Add(RigaOpera(o, 332).M(0, mezzo.Children.Count > 0 ? 8 : 0));
             if (altre.Count > 0) mezzo.Children.Add(AltreSessioni(altre, 146 - 37 * ((st.Count > 0 ? 1 : 0) + lav.Count), ora).M(0, mezzo.Children.Count > 0 ? 6 : 0));
             var primo = Chiama(s) ? G.Tasto("\uE97A", "Rispondi", () => Fai("apri"), 26, true) : G.Tasto("\uE8A7", s == null ? "Apri Claude" : "Apri la chat", () => Fai("apri"));
-            return Quadro(G.Pila(13, alto, G.Filo(), mezzo, G.Filo(), Strumenti(s?.Icone ?? new List<Icona>(), 78, 4, false), G.Filo(), Contesto(s, 332)), G.Colonne(8, primo, G.Tasto("\uE710", "Nuova chat", () => Fai("nuova")), G.Tasto("\uE945", "Crea skill", () => Fai("skill"))));
+            return Quadro(G.Pila(13, alto, G.Filo(), mezzo, G.Filo(), Strumenti(s == null ? new List<Icona>() : s.Icone.Where(i => i.Dove != "controlla" || lav.All(l => l.Monitora == "")).ToList(), 78, 4, false), G.Filo(), Contesto(s, 332)), G.Colonne(8, primo, G.Tasto("\uE710", "Nuova chat", () => Fai("nuova")), G.Tasto("\uE945", "Crea skill", () => Fai("skill"))));
         }
         static T Destra<T>(T f) where T : FrameworkElement { f.HorizontalAlignment = HorizontalAlignment.Right; return f; }
 

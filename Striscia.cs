@@ -30,10 +30,10 @@ namespace Semaforo
             double ora = Dati.Ora; var (s, turno, n) = Dati.ATurno(ora); var st = Dati.StepDi(s, ora); var op = Dati.Lavori.FirstOrDefault(l => l.F != null) ?? Dati.Lavori.FirstOrDefault(); double h = Math.Min(30, alto - 10);
             string su = "", giu = ""; double? f = null; Brush c = G.Luce;
             if (s != null && s.Stato == "lavorando" && st.Count > 0) { f = st.Average(x => x.F); su = Math.Min(st.Count, st.Count(x => x.F >= 1) + 1) + " di " + st.Count; giu = Dati.Resta(s, ora, true); }
-            else if (op != null) { f = op.F; c = G.Celeste; su = op.T.Corto(18); }
+            else if (op != null) { f = op.F; c = G.Celeste; su = (op.Monitora == "" ? op.T : op.Monitora).Corto(18); }
             else su = s == null ? "" : s.Stato == "lavorando" ? "Lavoro" : s.Stato == "finito" ? "Finito" : s.Stato == "giallo" || s.Stato == "rosso" ? "Tocca a te" : Contenuto.Frase(s);
             var testo = G.Pila(3, G.Riga(6, G.N(su, 11.5), f == null ? null : G.N((int)Math.Round(f.Value * 100) + "%", 11.5), giu == "" || h < 26 ? null : G.N(giu, 11.5, G.Tenue)), f == null ? null : G.Barra("striscia", f.Value, c, 84, 4)); testo.VerticalAlignment = VerticalAlignment.Center;
-            return new Border { Height = h + 6, CornerRadius = new CornerRadius(8), Background = G.P("#1D1D1E"), BorderBrush = G.P("#FFFFFF", 0.16), BorderThickness = new Thickness(1), Padding = new Thickness(7, 0, 9, 0), Child = G.Riga(8, G.Semaforo(s?.Stato ?? "operazione", h - 2), testo) };
+            return new Border { Height = h + 6, CornerRadius = new CornerRadius(8), Background = G.P("#1D1D1E"), BorderBrush = G.P("#FFFFFF", 0.16), BorderThickness = new Thickness(1), Padding = new Thickness(7, 0, 9, 0), Child = G.Riga(8, G.Semaforo(s?.Stato ?? "operazione", h - 2), Dati.Lavori.Any(l => l.Monitora != "") ? G.IcS(Contenuto.Battito, 14) : null, testo) };
         }
         Schermo.R barra, vassoio;
         bool Trova() { var b = FindWindow("Shell_TrayWnd", null); if (b == IntPtr.Zero || !Schermo.GetWindowRect(b, out barra)) return false; var v = FindWindowEx(b, IntPtr.Zero, "TrayNotifyWnd", null); if (v == IntPtr.Zero || !Schermo.GetWindowRect(v, out vassoio)) { vassoio = barra; vassoio.L = barra.Rr - 260; } return barra.Rr - barra.L > barra.B - barra.T; }
