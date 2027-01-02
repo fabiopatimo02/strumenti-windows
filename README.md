@@ -53,6 +53,7 @@ Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e st
 - **Altri riquadri:** Sessioni, Storico, Risorse del PC, Internet, Batteria (gialla col risparmio energetico). Ognuno in tre misure.
 - **Stop a fine sessione:** il PC va in stop quando Claude ha finito. Vale una volta sola, aspetta gli altri lavori e un minuto prima ti avvisa.
 - **Monitoraggio:** quando Claude tiene d'occhio batteria, processore, memoria o dischi compare l'icona del battito. Nei riquadri e nel menu si legge che cosa sta monitorando.
+- **Download:** quando un'operazione di Claude scarica da Internet compare un foglio arancione con la freccia. Vale per quelle che si chiamano "Scarico…" o "Download…".
 - **Guardia:** avvisa se un'operazione lunga non dà segni da più di 5 minuti.
 - **Punto salvato:** quando il contesto sta per finire, Claude scrive dov'è arrivato in `.claude\punti` e lo rilegge dopo il riassunto.
 - **Avvisi con suoni diversi** per finito, permesso, errore e punto salvato.

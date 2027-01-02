@@ -16,6 +16,12 @@ namespace Semaforo
     class Opera { public string Id = "", T = "", Sessione = "", Uscita = "", Transcript = "", Nota = "", Conta = "", Monitora = ""; public double Inizio, Mossa; public double? F;
         /// Nel menu e nei riquadri si legge che cosa sta monitorando.
         public string Nome => Monitora == "" ? T : "Monitora: " + Monitora;
+        /// Dal titolo, o da quello che il comando scrive adesso ("AVANZAMENTO 12% · scarico la voce"): sta scaricando da Internet?
+        /// Aspettare non conta, e lo scarico di una scheda è una copia.
+        public static bool Scaricando(string t) => Regex.IsMatch(t, @"^\W*(sto )?((ri)?scaric(o|a|are|ando|amento|hiamo)|download(ing)?)\b", RegexOptions.IgnoreCase) && !Regex.IsMatch(t, @"\b(sched[ae]|sd|batteria)\b", RegexOptions.IgnoreCase);
+        public bool Scarica => Monitora == "" && (Scaricando(T) || Scaricando(Nota));
+        /// "Scarico il modello" → "modello": davanti c'è già scritto Scarica.
+        public static string CosaScarica(string t) { var r = Regex.Replace(t, @"^\W*(sto )?((ri)?scaric\w+|download\w*)\s+((di|del|dello|della|dei|degli|delle|il|lo|la|i|gli|le|un|uno|una)\s+|(dell|l|un)['’])?", "", RegexOptions.IgnoreCase); return r == "" ? t : r; }
         /// Dal titolo: Claude sta tenendo d'occhio batteria, prestazioni, memoria o dischi? La guardia no: ha già l'occhio.
         public static bool Controlla(string t)
         {
@@ -72,6 +78,7 @@ namespace Semaforo
             if (s.Skill != "") s.Icone.Add(new Icona { Dove = "skill", Cosa = s.Skill });
             Metti(o.M("cerca"), false); Metti(o.M("cercato"), true);
             var mon = Lavori.FirstOrDefault(l => l.Sessione == id && l.Monitora != ""); if (mon != null) s.Icone.Add(new Icona { Dove = "controlla", Cosa = mon.Monitora });
+            var giu = Lavori.FirstOrDefault(l => l.Sessione == id && l.Scarica); if (giu != null) s.Icone.Add(new Icona { Dove = "scarica", Cosa = Opera.CosaScarica(giu.T) + (giu.F == null ? "" : " · " + (int)Math.Round(giu.F.Value * 100) + "%") });
             if (Lavori.Any(l => l.Sessione == id && Guardata(l, ora))) s.Icone.Add(new Icona { Dove = "guardia", Cosa = "" });
             if (a != null && a.Remoto) s.Icone.Add(new Icona { Dove = "remoto", Cosa = "" }); return s;
         }
