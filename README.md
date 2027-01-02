@@ -60,6 +60,8 @@ Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e st
 
 <img src="immagini/sessioni.png" alt="Più sessioni attive" width="80%">
 
+<img src="immagini/operazioni.png" alt="Le icone di monitoraggio e del download, nei riquadri e nella barra" width="100%">
+
 <img src="immagini/altri.png" alt="Sessioni, Storico, Risorse, Internet e Batteria" width="100%">
 
 <img src="immagini/avvisi.png" alt="Il semaforo nella barra e gli avvisi" width="45%">
