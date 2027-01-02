@@ -6,7 +6,7 @@
 Un semaforo accanto all'orologio, riquadri dal vivo sulla scrivania, avvisi e storico.
 
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![Versione](https://img.shields.io/badge/versione-1.1-0D8C9E)
+![Versione](https://img.shields.io/badge/versione-1.2-0D8C9E)
 ![Licenza](https://img.shields.io/badge/licenza-MIT-lightgrey)
 
 <img src="immagini/dashboard.png" alt="I riquadri sulla scrivania" width="100%">
@@ -123,6 +123,7 @@ Claude Code avvisa il programma a ogni azione con i suoi [hook](https://code.cla
 
 | Versione | Data | Cosa è arrivato |
 |---|---|---|
+| **1.2** | 02/01/2027 | **Icona del download** nella barra e nei riquadri, quando un'operazione di Claude scarica da Internet |
 | **1.1** | 01/01/2027 | **Icona di monitoraggio** nella barra e nei riquadri, con scritto che cosa Claude sta monitorando, anche nel menu |
 | **1.0.1** | 31/12/2026 | La barra del riquadro Batteria diventa **gialla col risparmio energetico**. Per **aggiornare** basta aprire il file nuovo |
 | **1.0** | 30/12/2026 | Prima versione |

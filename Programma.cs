@@ -18,7 +18,7 @@ namespace Semaforo
 {
     static class Programma
     {
-        public const string Versione = "1.1";
+        public const string Versione = "1.2";
         public static string Exe => Assembly.GetExecutingAssembly().Location;
         /// Il posto fisso del programma: lì lo trovano Claude Code e l'avvio automatico.
         public static string Casa = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Semaforo", "Semaforo.exe");
